@@ -19,3 +19,6 @@ threat_hunter_demo-main/web_ui/_backup_*/
 
 # Raw live captures (contain other devices on the network)
 threat_hunter_demo-main/captures/*.pcap
+
+# Vercel CLI link
+.vercel/

@@ -760,6 +760,9 @@ def live_stop():
 @app.route("/api/live/generate", methods=["POST"])
 def live_generate():
     """Send the demo attack patterns to 127.0.0.1 (loopback only)."""
+    if os.environ.get("VERCEL"):
+        return jsonify({"status": "error",
+                        "message": "Test traffic is disabled in the hosted demo."}), 400
     threading.Thread(target=live_traffic_generator.run,
                      kwargs={"start_delay": 0.2, "verbose": False}, daemon=True).start()
     return jsonify({"status": "success", "target": "127.0.0.1"})

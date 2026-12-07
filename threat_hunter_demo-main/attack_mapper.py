@@ -46,8 +46,9 @@ import sys
 from typing import Optional
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_FILE = os.path.join(BASE_DIR, "forensics.db")
-REPORT_DIR = os.path.join(BASE_DIR, "reports")
+from paths import DATA_DIR
+DB_FILE = os.path.join(DATA_DIR, "forensics.db")
+REPORT_DIR = os.path.join(DATA_DIR, "reports")
 REPORT_FILE = "attack_report.json"
 LAYER_FILE = "attack_navigator_layer.json"
 

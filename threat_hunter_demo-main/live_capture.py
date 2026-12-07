@@ -31,7 +31,7 @@ from typing import Any, Callable, Optional
 
 import threat_hunter_demo as pipeline
 
-CAPTURE_DIR = os.path.join(pipeline.BASE_DIR, "captures")
+CAPTURE_DIR = os.path.join(pipeline.DATA_DIR, "captures")
 INGEST_LOG = os.path.join(CAPTURE_DIR, "ingest_log.jsonl")
 STREAM_INTERVAL = 2.0          # seconds between in-capture detection passes
 
@@ -70,6 +70,10 @@ def permission_help() -> str:
 
 def check_capture_available() -> None:
     """Raise CaptureError with fix-it instructions if this machine cannot sniff."""
+    if os.environ.get("VERCEL"):
+        raise CaptureError("Live capture is disabled in the hosted demo: serverless "
+                           "functions cannot sniff network interfaces.\n"
+                           "Clone the repo and run it locally to capture real traffic.")
     scapy = _scapy()
     if platform.system() == "Windows" and not scapy.conf.use_pcap:
         raise CaptureError("Npcap is not installed, so live capture is unavailable.\n"
@@ -294,7 +298,7 @@ class LiveCapture:
         path = os.path.join(CAPTURE_DIR, f"live_{stamp}.pcap")
         self.scapy.wrpcap(path, self.raw)
         entry = {
-            "file": os.path.relpath(path, pipeline.BASE_DIR).replace("\\", "/"),
+            "file": os.path.relpath(path, pipeline.DATA_DIR).replace("\\", "/"),
             "sha256": sha256_file(path),
             "mode": "live",
             "interface": self.interface_label,

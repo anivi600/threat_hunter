@@ -38,8 +38,9 @@ from cryptography.exceptions import InvalidTag
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_FILE = os.path.join(BASE_DIR, "forensics.db")
-EXPORT_FILE = os.path.join(BASE_DIR, "evidence_export.enc")
+from paths import DATA_DIR
+DB_FILE = os.path.join(DATA_DIR, "forensics.db")
+EXPORT_FILE = os.path.join(DATA_DIR, "evidence_export.enc")
 SECRET_KEY = b"lab-demo-secret-key-change-me"      # HMAC key (chain of custody)
 AES_KEY = hashlib.sha256(b"lab-demo-aes-passphrase").digest()   # 32 bytes -> AES-256
 
@@ -328,7 +329,7 @@ def analyze(pkts):
     banner("STEP 6: Tamper detection demo")
     print("Attacker edits a COPY of the database (forensics.db stays clean)...")
     db.close()
-    tampered_db = os.path.join(BASE_DIR, "forensics_tampered.db")
+    tampered_db = os.path.join(DATA_DIR, "forensics_tampered.db")
     shutil.copy(DB_FILE, tampered_db)
     db = sqlite3.connect(tampered_db)
     # Rewrite 3 of the first attacker's packets (any 3 packets if nothing was
@@ -355,7 +356,7 @@ def analyze(pkts):
     with open(path, "rb") as f:
         blob = bytearray(f.read())
     blob[20] ^= 0xFF
-    tampered_enc = os.path.join(BASE_DIR, "tampered.enc")
+    tampered_enc = os.path.join(DATA_DIR, "tampered.enc")
     with open(tampered_enc, "wb") as f:
         f.write(bytes(blob))
     try:

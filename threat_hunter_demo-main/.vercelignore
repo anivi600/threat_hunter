@@ -1,0 +1,14 @@
+.venv
+venv
+__pycache__
+tests
+captures/*.pcap
+*.docx
+*.pdf
+keys
+ledger
+forensics.db
+evidence_export.enc
+database_view.txt
+.idea
+.vscode

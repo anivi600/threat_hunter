@@ -14,6 +14,8 @@
 ![MITRE ATT&CK](https://img.shields.io/badge/MITRE-ATT%26CK%20mapped-C8102E)
 ![Tests](https://img.shields.io/badge/tests-69%20passed-brightgreen)
 
+### 🌐 [**Live demo → threat-hunter-ten.vercel.app**](https://threat-hunter-ten.vercel.app)
+
 </div>
 
 ---
@@ -203,6 +205,23 @@ The ledger passphrase is prompted for, or read from the `THREAT_HUNTER_KEY_PASS`
 - **macOS:** run with `sudo`, or install Wireshark's ChmodBPF helper.
 
 If capture isn't possible, the tool prints setup instructions instead of a stack trace.
+
+---
+
+## ☁️ Deployment (Vercel)
+
+The dashboard is deployed as a serverless Flask function on Vercel: **https://threat-hunter-ten.vercel.app**
+
+```bash
+cd threat_hunter_demo-main
+npx vercel deploy --prod
+```
+
+In the hosted demo:
+- All files the app writes go to `/tmp/threat_hunter`, the only writable path on Vercel. This is set in `paths.py`, and you can override it with `THREAT_HUNTER_DATA_DIR`.
+- Detection, ATT&CK mapping, HMAC verification, AES-GCM export, the Ed25519 ledger and all tamper demos work.
+- Live capture is disabled, because serverless functions can't sniff network interfaces. Run the app locally for that.
+- Data is temporary: the database rebuilds from the simulated capture whenever the server instance restarts.
 
 ---
 

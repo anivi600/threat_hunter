@@ -58,11 +58,12 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import (
     Ed25519PrivateKey, Ed25519PublicKey)
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_FILE = os.path.join(BASE_DIR, "forensics.db")
-KEY_DIR = os.path.join(BASE_DIR, "keys")
+from paths import DATA_DIR
+DB_FILE = os.path.join(DATA_DIR, "forensics.db")
+KEY_DIR = os.path.join(DATA_DIR, "keys")
 PRIVATE_KEY_FILE = os.path.join(KEY_DIR, "ledger_private.pem")
 PUBLIC_KEY_FILE = os.path.join(KEY_DIR, "ledger_public.pem")
-CHAIN_FILE = os.path.join(BASE_DIR, "ledger", "chain.jsonl")
+CHAIN_FILE = os.path.join(DATA_DIR, "ledger", "chain.jsonl")
 PASSPHRASE_ENV = "THREAT_HUNTER_KEY_PASS"
 GENESIS_HASH = "0" * 64          # "previous block" of the very first block
 
