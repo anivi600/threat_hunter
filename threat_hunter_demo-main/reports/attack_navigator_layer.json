@@ -1,0 +1,170 @@
+{
+  "description": "Techniques detected by Threat Hunter rules, capture 1000.400-1061.050 (epoch s). Score = highest severity (1 low, 2 medium, 3 high).",
+  "domain": "enterprise-attack",
+  "filters": {
+    "platforms": [
+      "Linux",
+      "macOS",
+      "Windows",
+      "Network Devices"
+    ]
+  },
+  "gradient": {
+    "colors": [
+      "#ffe766ff",
+      "#ff9a5cff",
+      "#ff6666ff"
+    ],
+    "maxValue": 3,
+    "minValue": 1
+  },
+  "hideDisabled": false,
+  "layout": {
+    "aggregateFunction": "average",
+    "countUnscored": false,
+    "expandedSubtechniques": "annotated",
+    "layout": "side",
+    "showAggregateScores": false,
+    "showID": true,
+    "showName": true
+  },
+  "legendItems": [
+    {
+      "color": "#ffe766",
+      "label": "Low severity"
+    },
+    {
+      "color": "#ff9a5c",
+      "label": "Medium severity"
+    },
+    {
+      "color": "#ff6666",
+      "label": "High severity"
+    }
+  ],
+  "links": [],
+  "metadata": [
+    {
+      "name": "generator",
+      "value": "Threat Hunter attack_mapper.py"
+    }
+  ],
+  "name": "Threat Hunter detections",
+  "selectSubtechniquesWithParent": false,
+  "selectTechniquesAcrossTactics": true,
+  "selectVisibleTechniques": false,
+  "showTacticRowBackground": false,
+  "sorting": 0,
+  "tacticRowBackground": "#dddddd",
+  "techniques": [
+    {
+      "color": "",
+      "comment": "SSH Brute-force: 192.168.1.66 -> 192.168.1.100 (40 connection attempts to port 22)",
+      "enabled": true,
+      "links": [],
+      "metadata": [
+        {
+          "name": "findings",
+          "value": "1"
+        },
+        {
+          "name": "attackers",
+          "value": "192.168.1.66"
+        },
+        {
+          "name": "packets",
+          "value": "40"
+        },
+        {
+          "name": "highest severity",
+          "value": "HIGH"
+        }
+      ],
+      "score": 3,
+      "showSubtechniques": false,
+      "tactic": "credential-access",
+      "techniqueID": "T1110.001"
+    },
+    {
+      "color": "",
+      "comment": "Port Scan: 192.168.1.77 -> 192.168.1.100 (59 distinct ports probed with SYN)",
+      "enabled": true,
+      "links": [],
+      "metadata": [
+        {
+          "name": "findings",
+          "value": "1"
+        },
+        {
+          "name": "attackers",
+          "value": "192.168.1.77"
+        },
+        {
+          "name": "packets",
+          "value": "59"
+        },
+        {
+          "name": "highest severity",
+          "value": "MEDIUM"
+        }
+      ],
+      "score": 2,
+      "showSubtechniques": false,
+      "tactic": "discovery",
+      "techniqueID": "T1046"
+    },
+    {
+      "color": "",
+      "comment": "SNMP Enumeration: 192.168.1.88 -> 192.168.1.100 (25 SNMP requests on UDP/161)",
+      "enabled": true,
+      "links": [],
+      "metadata": [
+        {
+          "name": "findings",
+          "value": "1"
+        },
+        {
+          "name": "attackers",
+          "value": "192.168.1.88"
+        },
+        {
+          "name": "packets",
+          "value": "25"
+        },
+        {
+          "name": "highest severity",
+          "value": "MEDIUM"
+        }
+      ],
+      "score": 2,
+      "showSubtechniques": false,
+      "tactic": "collection",
+      "techniqueID": "T1602.001"
+    },
+    {
+      "color": "",
+      "comment": "",
+      "enabled": true,
+      "links": [],
+      "metadata": [],
+      "showSubtechniques": true,
+      "tactic": "credential-access",
+      "techniqueID": "T1110"
+    },
+    {
+      "color": "",
+      "comment": "",
+      "enabled": true,
+      "links": [],
+      "metadata": [],
+      "showSubtechniques": true,
+      "tactic": "collection",
+      "techniqueID": "T1602"
+    }
+  ],
+  "versions": {
+    "attack": "16",
+    "layer": "4.5",
+    "navigator": "5.1.0"
+  }
+}

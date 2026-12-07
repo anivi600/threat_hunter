@@ -1,0 +1,26 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Threat Hunter: open in browser",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/web_ui/app.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal",
+            "serverReadyAction": {
+                "pattern": "Running on (https?://\\S+)",
+                "uriFormat": "%s",
+                "action": "openExternally"
+            }
+        },
+        {
+            "name": "Threat Hunter: CLI demo",
+            "type": "debugpy",
+            "request": "launch",
+            "program": "${workspaceFolder}/threat_hunter_demo.py",
+            "cwd": "${workspaceFolder}",
+            "console": "integratedTerminal"
+        }
+    ]
+}

@@ -1,0 +1,177 @@
+{
+  "attack_version": "16",
+  "capture": {
+    "end": 1061.05,
+    "packets": 304,
+    "start": 1000.4
+  },
+  "kill_chain": [
+    {
+      "attackers": [
+        "192.168.1.66",
+        "192.168.1.77",
+        "192.168.1.88"
+      ],
+      "in_order": false,
+      "steps": [
+        {
+          "attacker": "192.168.1.66",
+          "phase": "Gain access",
+          "start_offset": 42.4,
+          "tactic": "Credential Access",
+          "technique_id": "T1110.001"
+        },
+        {
+          "attacker": "192.168.1.77",
+          "phase": "Reconnaissance",
+          "start_offset": 50.25,
+          "tactic": "Discovery",
+          "technique_id": "T1046"
+        },
+        {
+          "attacker": "192.168.1.88",
+          "phase": "Act on objectives",
+          "start_offset": 53.45,
+          "tactic": "Collection",
+          "technique_id": "T1602.001"
+        }
+      ],
+      "target": "192.168.1.100"
+    }
+  ],
+  "techniques": [
+    {
+      "attackers": [
+        "192.168.1.66"
+      ],
+      "findings": 1,
+      "packets": 40,
+      "parent_id": "T1110",
+      "score": 3,
+      "severity": "HIGH",
+      "tactic": "credential-access",
+      "tactic_name": "Credential Access",
+      "technique": "Password Guessing",
+      "technique_id": "T1110.001",
+      "url": "https://attack.mitre.org/techniques/T1110/001/"
+    },
+    {
+      "attackers": [
+        "192.168.1.77"
+      ],
+      "findings": 1,
+      "packets": 59,
+      "parent_id": null,
+      "score": 2,
+      "severity": "MEDIUM",
+      "tactic": "discovery",
+      "tactic_name": "Discovery",
+      "technique": "Network Service Discovery",
+      "technique_id": "T1046",
+      "url": "https://attack.mitre.org/techniques/T1046/"
+    },
+    {
+      "attackers": [
+        "192.168.1.88"
+      ],
+      "findings": 1,
+      "packets": 25,
+      "parent_id": "T1602",
+      "score": 2,
+      "severity": "MEDIUM",
+      "tactic": "collection",
+      "tactic_name": "Collection",
+      "technique": "SNMP (MIB Dump)",
+      "technique_id": "T1602.001",
+      "url": "https://attack.mitre.org/techniques/T1602/001/"
+    }
+  ],
+  "timeline": [
+    {
+      "attack": "SSH Brute-force",
+      "attacker": "192.168.1.66",
+      "detail": "40 connection attempts to port 22",
+      "duration": 7.8,
+      "end": 1050.6,
+      "end_offset": 50.2,
+      "finding_id": 1,
+      "packets": 40,
+      "parent": "Brute Force",
+      "parent_id": "T1110",
+      "phase": 1,
+      "phase_name": "Gain access",
+      "rate": 5.13,
+      "score": 3,
+      "severity": "HIGH",
+      "stage": 8,
+      "start": 1042.8,
+      "start_offset": 42.4,
+      "tactic": "credential-access",
+      "tactic_id": "TA0006",
+      "tactic_name": "Credential Access",
+      "target": "192.168.1.100",
+      "technique": "Password Guessing",
+      "technique_id": "T1110.001",
+      "url": "https://attack.mitre.org/techniques/T1110/001/",
+      "why": "A burst of new TCP connections to port 22 from one source matches an automated password-guessing tool (e.g. Hydra) against SSH."
+    },
+    {
+      "attack": "Port Scan",
+      "attacker": "192.168.1.77",
+      "detail": "59 distinct ports probed with SYN",
+      "duration": 2.9,
+      "end": 1053.55,
+      "end_offset": 53.15,
+      "finding_id": 2,
+      "packets": 59,
+      "parent": null,
+      "parent_id": null,
+      "phase": 0,
+      "phase_name": "Reconnaissance",
+      "rate": 20.34,
+      "score": 2,
+      "severity": "MEDIUM",
+      "stage": 9,
+      "start": 1050.65,
+      "start_offset": 50.25,
+      "tactic": "discovery",
+      "tactic_id": "TA0007",
+      "tactic_name": "Discovery",
+      "target": "192.168.1.100",
+      "technique": "Network Service Discovery",
+      "technique_id": "T1046",
+      "url": "https://attack.mitre.org/techniques/T1046/",
+      "why": "One source sent SYNs to many distinct ports on one host: the classic half-open (nmap -sS) scan used to enumerate listening services."
+    },
+    {
+      "attack": "SNMP Enumeration",
+      "attacker": "192.168.1.88",
+      "detail": "25 SNMP requests on UDP/161",
+      "duration": 7.2,
+      "end": 1061.05,
+      "end_offset": 60.65,
+      "finding_id": 3,
+      "packets": 25,
+      "parent": "Data from Configuration Repository",
+      "parent_id": "T1602",
+      "phase": 4,
+      "phase_name": "Act on objectives",
+      "rate": 3.47,
+      "score": 2,
+      "severity": "MEDIUM",
+      "stage": 11,
+      "start": 1053.85,
+      "start_offset": 53.45,
+      "tactic": "collection",
+      "tactic_id": "TA0009",
+      "tactic_name": "Collection",
+      "target": "192.168.1.100",
+      "technique": "SNMP (MIB Dump)",
+      "technique_id": "T1602.001",
+      "url": "https://attack.mitre.org/techniques/T1602/001/",
+      "why": "Repeated SNMP requests to UDP/161 match walking the agent's MIB to dump device configuration."
+    }
+  ],
+  "title": "Threat Hunter ATT&CK report",
+  "unmapped": []
+}

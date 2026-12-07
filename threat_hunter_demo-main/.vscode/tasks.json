@@ -1,0 +1,88 @@
+{
+    "version": "2.0.0",
+    "tasks": [
+        {
+            "label": "Threat Hunter: start server",
+            "detail": "Run the web console server only",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}/web_ui/app.py"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "group": "threat-hunter"
+            },
+            "problemMatcher": {
+                "owner": "threat-hunter",
+                "pattern": {
+                    "regexp": "^__never_matches__$"
+                },
+                "background": {
+                    "activeBegins": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Running on"
+                }
+            }
+        },
+        {
+            "label": "Threat Hunter: open in VS Code",
+            "detail": "Start the server and show the console in a VS Code tab (http://127.0.0.1:5050)",
+            "type": "shell",
+            "command": "echo Console opened in VS Code: http://127.0.0.1:5050 ${input:openInVSCode}",
+            "dependsOn": "Threat Hunter: start server",
+            "presentation": {
+                "reveal": "silent"
+            },
+            "problemMatcher": [],
+            "group": {
+                "kind": "build",
+                "isDefault": true
+            }
+        },
+        {
+            "label": "Threat Hunter: open in browser",
+            "detail": "Start the server and open the console in your default browser (http://127.0.0.1:5050)",
+            "type": "process",
+            "command": "${command:python.interpreterPath}",
+            "args": [
+                "${workspaceFolder}/web_ui/app.py",
+                "--open",
+                "browser"
+            ],
+            "options": {
+                "cwd": "${workspaceFolder}"
+            },
+            "isBackground": true,
+            "presentation": {
+                "reveal": "always",
+                "panel": "shared",
+                "group": "threat-hunter"
+            },
+            "problemMatcher": {
+                "owner": "threat-hunter",
+                "pattern": {
+                    "regexp": "^__never_matches__$"
+                },
+                "background": {
+                    "activeBegins": true,
+                    "beginsPattern": ".",
+                    "endsPattern": "Running on"
+                }
+            }
+        }
+    ],
+    "inputs": [
+        {
+            "id": "openInVSCode",
+            "type": "command",
+            "command": "simpleBrowser.show",
+            "args": "http://127.0.0.1:5050"
+        }
+    ]
+}

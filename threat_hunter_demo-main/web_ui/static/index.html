@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Threat Hunter — Forensic Console</title>
+    <meta name="theme-color" content="#F7F7F2">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='16' fill='%23F7F7F2'/%3E%3Ccircle cx='15' cy='15' r='7' fill='none' stroke='%23284A3E' stroke-width='2'/%3E%3Cpath d='m20 20 5 5' stroke='%23284A3E' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='15' cy='15' r='2' fill='%23B15E3C'/%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400..700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="theme.css">
+    <script>
+        /* apply the saved (or system) theme before first paint to avoid a flash */
+        (function () {
+            var t = null;
+            try { t = localStorage.getItem("th-theme"); } catch (e) {}
+            if (t !== "dark" && t !== "light") t = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+            document.documentElement.setAttribute("data-theme", t);
+            if (t === "dark") document.querySelector('meta[name="theme-color"]').setAttribute("content", "#0D1210");
+        })();
+    </script>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+        <symbol id="i-overview" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></symbol>
+        <symbol id="i-detect" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+        <symbol id="i-packets" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h.01"/><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M8 6h13"/><path d="M8 12h13"/><path d="M8 18h13"/></symbol>
+        <symbol id="i-evidence" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+        <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></symbol>
+        <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+        <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/><path d="m9 12 2 2 4-4"/></symbol>
+        <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></symbol>
+        <symbol id="i-unlock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></symbol>
+        <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+        <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+        <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></symbol>
+        <symbol id="i-flask" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"/><path d="M6.453 15h11.094"/><path d="M8.5 2h7"/></symbol>
+        <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></symbol>
+        <symbol id="i-chev-l" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></symbol>
+        <symbol id="i-stop" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/></symbol>
+        <symbol id="i-chev-r" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></symbol>
+        <symbol id="i-server" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01"/><path d="M6 18h.01"/></symbol>
+        <symbol id="i-activity" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-2.48a2 2 0 0 0-1.93 1.46l-2.35 8.36a.25.25 0 0 1-.48 0L9.24 2.18a.25.25 0 0 0-.48 0l-2.35 8.36A2 2 0 0 1 4.49 12H2"/></symbol>
+        <symbol id="i-crosshair" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M22 12h-4"/><path d="M6 12H2"/><path d="M12 6V2"/><path d="M12 22v-4"/></symbol>
+        <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></symbol>
+        <symbol id="i-link" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></symbol>
+        <symbol id="i-tree" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v4M5 17v-3a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3"/></symbol>
+        <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+        <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M4 12h16"/><path d="M4 17h10"/></symbol>
+        <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/></symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 8v4"/><path d="M12 16h.01"/></symbol>
+    </defs>
+</svg>
+
+<div class="shell">
+
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary">
+        <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/><circle cx="11" cy="11" r="1.6" fill="#B15E3C" stroke="none"/></svg>
+            </span>
+            <span class="brand-text"><span class="brand-name">Threat Hunter</span><span class="brand-sub">Forensic notebook</span></span>
+            <button class="btn btn-ghost btn-icon drawer-close" type="button" id="drawer-close" aria-label="Close navigation"><svg><use href="#i-x"/></svg></button>
+        </div>
+
+        <div class="nav-label">Investigation</div>
+        <nav class="nav">
+            <a href="#overview" class="nav-link active" data-section="overview"><svg><use href="#i-overview"/></svg>Overview</a>
+            <a href="#detections" class="nav-link" data-section="detections"><svg><use href="#i-detect"/></svg>Detections<span class="nav-count" id="nav-detections">–</span></a>
+            <a href="#attack" class="nav-link" data-section="attack"><svg><use href="#i-crosshair"/></svg>ATT&amp;CK<span class="nav-count" id="nav-attack">–</span></a>
+            <a href="#packets" class="nav-link" data-section="packets"><svg><use href="#i-packets"/></svg>Packets<span class="nav-count" id="nav-packets">–</span></a>
+            <a href="#evidence" class="nav-link" data-section="evidence"><svg><use href="#i-evidence"/></svg>Evidence</a>
+            <a href="#ledger" class="nav-link" data-section="ledger"><svg><use href="#i-link"/></svg>Ledger<span class="nav-count" id="nav-ledger">–</span></a>
+        </nav>
+
+        <div class="case-card">
+            <div class="case-title">Case details</div>
+            <dl class="case-rows">
+                <div><dt>Source</dt><dd id="meta-source">–</dd></div>
+                <div><dt>Store</dt><dd class="mono">forensics.db</dd></div>
+                <div><dt>Signing</dt><dd>HMAC-SHA256</dd></div>
+                <div><dt>Ledger</dt><dd id="meta-ledger">Ed25519</dd></div>
+                <div><dt>Export</dt><dd>AES-256-GCM</dd></div>
+            </dl>
+        </div>
+
+        <div class="sidebar-foot">
+            <div class="credit">Anivi Nama</div>
+        </div>
+    </aside>
+    <div class="scrim" id="scrim" aria-hidden="true"></div>
+
+    <!-- Main -->
+    <main class="main">
+        <header class="topbar">
+            <div class="topbar-left">
+                <button class="btn btn-ghost btn-icon menu-btn" type="button" id="menu-btn" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false"><svg><use href="#i-menu"/></svg></button>
+                <nav class="crumbs" aria-label="Breadcrumb">
+                    <span class="crumb-muted">Investigations</span>
+                    <span class="crumb-sep" aria-hidden="true">/</span>
+                    <span class="crumb-current" id="crumb-source">Lab capture</span>
+                </nav>
+                <div class="badges">
+                    <span class="badge-group" id="strip-sev"></span>
+                    <span class="pill pill-custody" id="custody-chip"><svg><use href="#i-shield"/></svg><span id="custody-chip-text">Checking</span></span>
+                </div>
+            </div>
+            <div class="topbar-actions">
+                <button class="btn btn-ghost btn-icon theme-toggle" type="button" id="theme-toggle" aria-label="Switch to dark mode" title="Switch to dark mode (Shift+D)"><span class="tt-icon tt-moon"><svg><use href="#i-moon"/></svg></span><span class="tt-icon tt-sun"><svg><use href="#i-sun"/></svg></span></button>
+                <button class="btn btn-ghost btn-live" type="button" data-action="live" id="btn-live" aria-label="Live capture"><span class="rec-dot"></span><span class="btn-label">Live capture</span></button>
+                <button class="btn btn-ghost" type="button" data-action="ingest" aria-label="Re-ingest"><svg><use href="#i-refresh"/></svg><span class="btn-label">Re-ingest</span></button>
+                <button class="btn btn-ghost" type="button" data-action="verify" aria-label="Verify"><svg><use href="#i-shield"/></svg><span class="btn-label">Verify</span></button>
+                <button class="btn btn-primary" type="button" data-action="export" aria-label="Export evidence"><svg><use href="#i-download"/></svg><span class="btn-label">Export evidence</span></button>
+            </div>
+        </header>
+
+        <div class="content">
+
+            <!-- Overview -->
+            <section id="overview" class="section">
+                <div class="intro">
+                    <div>
+                        <span class="eyebrow">Case file · PCAP forensics</span>
+                        <h1>Every packet accounted for, <em>every finding signed.</em></h1>
+                        <p class="intro-desc">Threat Hunter parses the capture, runs its detection rules, maps each finding to MITRE ATT&amp;CK and seals every record with HMAC-SHA256, an Ed25519-signed Merkle ledger and an AES-256-GCM export.</p>
+                        <p class="intro-meta" id="capture-sub">Loading capture…</p>
+                    </div>
+                    <svg class="intro-mark" viewBox="0 0 200 200" fill="none" stroke="currentColor" stroke-width=".9" aria-hidden="true">
+                        <circle cx="96" cy="96" r="70"/>
+                        <circle cx="96" cy="96" r="50" stroke-dasharray="2 5"/>
+                        <circle cx="96" cy="96" r="28"/>
+                        <path d="M96 14v18M96 160v18M14 96h18M160 96h18"/>
+                        <path d="m146 146 34 34" stroke-width="1.4" stroke-linecap="round"/>
+                        <path d="M56 112l18-22 14 12 20-30 14 18 18-10" stroke-linejoin="round"/>
+                        <circle cx="108" cy="72" r="3.5" fill="#B15E3C" stroke="none"/>
+                    </svg>
+                </div>
+
+                <div class="load-error" id="load-error" role="alert" hidden>
+                    <svg><use href="#i-alert"/></svg>
+                    <div><b>The analysis server could not be reached.</b><span class="muted" id="load-error-msg"></span></div>
+                    <button class="btn btn-sm" type="button" data-action="reload"><svg><use href="#i-refresh"/></svg>Try again</button>
+                </div>
+
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">01</span><h2 class="section-title">Capture at a glance</h2></div>
+                    <span class="section-hint">Click any source, port or protocol to filter packets</span>
+                </div>
+
+                <div class="kpis">
+                    <div class="kpi card">
+                        <div class="kpi-top"><span class="kpi-label">Packets</span><span class="kpi-icon"><svg><use href="#i-activity"/></svg></span></div>
+                        <div class="kpi-value" id="kpi-packets" data-skel>–</div>
+                        <div class="kpi-foot"><span id="kpi-packets-foot">Indexed in SQLite</span></div>
+                        <div class="kpi-trend"><div class="kpi-spark" id="kpi-packets-spark" aria-hidden="true"></div><span class="delta" id="kpi-packets-delta" hidden></span></div>
+                    </div>
+                    <div class="kpi card">
+                        <div class="kpi-top"><span class="kpi-label">Unique hosts</span><span class="kpi-icon"><svg><use href="#i-server"/></svg></span></div>
+                        <div class="kpi-value" id="kpi-hosts" data-skel>–</div>
+                        <div class="kpi-foot">Source and destination</div>
+                    </div>
+                    <div class="kpi card">
+                        <div class="kpi-top"><span class="kpi-label">Detections</span><span class="kpi-icon"><svg><use href="#i-detect"/></svg></span></div>
+                        <div class="kpi-value" id="kpi-findings" data-skel>–</div>
+                        <div class="kpi-foot" id="kpi-findings-foot">–</div>
+                    </div>
+                    <div class="kpi card">
+                        <div class="kpi-top"><span class="kpi-label">Chain of custody</span><span class="kpi-icon"><svg><use href="#i-shield"/></svg></span></div>
+                        <div class="kpi-value kpi-value-sm" id="kpi-integrity" data-skel>–</div>
+                        <div class="kpi-foot" id="kpi-integrity-foot">HMAC-SHA256 per record</div>
+                    </div>
+                </div>
+
+                <div class="card hero" id="top-finding" hidden></div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2>Traffic volume</h2>
+                            <p class="panel-sub">Packets per interval, flagged sources highlighted</p>
+                        </div>
+                        <div class="legend">
+                            <span class="chip"><i class="sw sw-base"></i>Baseline</span>
+                            <span class="chip"><i class="sw sw-flag"></i>Flagged sources</span>
+                            <span class="chip"><i class="sw sw-band"></i>Anomaly window</span>
+                        </div>
+                    </div>
+                    <div class="chart" id="timeline-chart" data-skel></div>
+                </div>
+
+                <div class="grid-3">
+                    <div class="panel">
+                        <div class="panel-head"><h2>Top sources</h2><span class="panel-hint">Filter</span></div>
+                        <table class="mini-table" id="top-sources" data-skel></table>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Destination ports</h2><span class="panel-hint">Filter</span></div>
+                        <table class="mini-table" id="top-ports" data-skel></table>
+                    </div>
+                    <div class="panel">
+                        <div class="panel-head"><h2>Protocol mix</h2><span class="panel-hint">Filter</span></div>
+                        <div id="proto-mix" data-skel></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Detections -->
+            <section id="detections" class="section">
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">02</span><h2 class="section-title">Detections</h2></div>
+                    <span class="section-hint">Select a detection to inspect its packets</span>
+                </div>
+                <div class="panel panel-flush">
+                    <div class="table-scroll">
+                        <table class="data-table" id="findings-table">
+                            <thead>
+                                <tr>
+                                    <th style="width:96px">Severity</th>
+                                    <th>Detection</th>
+                                    <th>ATT&amp;CK</th>
+                                    <th>Source → Target</th>
+                                    <th class="num">Packets</th>
+                                    <th>First seen</th>
+                                    <th>Signature</th>
+                                </tr>
+                            </thead>
+                            <tbody id="findings-tbody">
+                                <tr><td colspan="7" class="empty">Loading detections…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- MITRE ATT&CK mapping + attack timeline + Navigator layer -->
+            <section id="attack" class="section">
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">03</span><h2 class="section-title">MITRE ATT&amp;CK</h2></div>
+                    <span class="section-hint">Tactics · techniques · attack timeline · signed Navigator export</span>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><svg class="h-icon"><use href="#i-crosshair"/></svg>ATT&amp;CK matrix</h2>
+                            <p class="panel-sub">Each detection is mapped to the technique it represents (the <em>how</em>) under its tactic, the attacker's goal at that stage (the <em>why</em>). The 14 Enterprise tactics read left to right, top to bottom, in ATT&amp;CK matrix order. Click a technique to see why it was mapped.</p>
+                        </div>
+                        <div class="legend">
+                            <span class="chip"><i class="sw sw-high"></i>High</span>
+                            <span class="chip"><i class="sw sw-medium"></i>Medium</span>
+                            <span class="chip"><i class="sw sw-low"></i>Low</span>
+                        </div>
+                    </div>
+                    <div class="ak-matrix" id="ak-matrix"><div class="chain-empty">Loading…</div></div>
+                    <div class="ak-why" id="ak-why" hidden></div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><svg class="h-icon"><use href="#i-clock"/></svg>Attack timeline</h2>
+                            <p class="panel-sub">Each bar runs from the first to the last packet that triggered the rule. Ticks are individual packets, so a dense block is an automated tool. The kill chain below lists the stages per victim in the order they happened.</p>
+                        </div>
+                    </div>
+                    <div class="ak-timeline" id="ak-timeline"></div>
+                    <ol class="ak-story" id="ak-story"></ol>
+                    <div class="ak-killchain" id="ak-killchain"></div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2><svg class="h-icon"><use href="#i-download"/></svg>Navigator layer &amp; signed report</h2>
+                                <p class="panel-sub">The mapping is exported as an ATT&amp;CK Navigator layer. Its SHA-256 is written into the Ed25519-signed ledger block when the capture is sealed, so the exported file is covered by the investigator's signature.</p>
+                            </div>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Techniques mapped</dt><dd class="mono" id="ak-count">–</dd></div>
+                            <div><dt>Layer file</dt><dd class="mono" id="ak-layer-file">–</dd></div>
+                            <div><dt>Layer SHA-256</dt><dd class="mono" id="ak-layer-sha">–</dd></div>
+                            <div><dt>Signed in</dt><dd id="ak-signed">–</dd></div>
+                            <div><dt>Report signature</dt><dd id="ak-status">Not yet run</dd></div>
+                        </dl>
+                        <div class="tamper-list" id="ak-result" hidden></div>
+                        <div class="panel-actions">
+                            <a class="btn btn-primary" href="/api/attack/download/layer" download id="ak-dl-layer"><svg><use href="#i-download"/></svg>Download Navigator layer</a>
+                            <a class="btn" href="/api/attack/download/report" download><svg><use href="#i-download"/></svg>Download report</a>
+                            <button class="btn" type="button" data-action="attackVerify"><svg><use href="#i-shield"/></svg>Verify report signature</button>
+                        </div>
+                        <p class="hint">To view it on the official matrix, open <a id="ak-nav-link" href="https://mitre-attack.github.io/attack-navigator/" target="_blank" rel="noopener">ATT&amp;CK Navigator</a>, choose <b>Open Existing Layer → Upload from local</b>, and pick the downloaded file.</p>
+                    </div>
+
+                    <div class="panel panel-danger">
+                        <div class="panel-head">
+                            <div>
+                                <h2><svg class="h-icon"><use href="#i-flask"/></svg>Report tamper simulation</h2>
+                                <p class="panel-sub">Edits the exported layer file to downgrade the most severe technique to score 1 and relabel it "benign administrative activity", as someone hiding an attack from a report might. The file's SHA-256 no longer matches the signed hash. Regenerating from the evidence rebuilds identical bytes, so the signature matches again.</p>
+                            </div>
+                        </div>
+                        <div class="panel-actions">
+                            <button class="btn btn-danger" type="button" data-action="attackTamper">Edit layer file</button>
+                            <button class="btn btn-ghost" type="button" data-action="attackRegenerate">Regenerate from evidence</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Packets -->
+            <section id="packets" class="section">
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">04</span><h2 class="section-title">Packets</h2></div>
+                    <div class="toolbar">
+                        <label class="search">
+                            <svg><use href="#i-search"/></svg>
+                            <input type="text" id="packet-search" placeholder="Filter by IP or port" autocomplete="off" spellcheck="false">
+                            <button type="button" class="search-clear" id="search-clear" title="Clear" hidden><svg><use href="#i-x"/></svg></button>
+                        </label>
+                        <div class="segmented" id="proto-filter" role="radiogroup">
+                            <button type="button" class="active" data-proto="">All</button>
+                            <button type="button" data-proto="TCP">TCP</button>
+                            <button type="button" data-proto="UDP">UDP</button>
+                        </div>
+                    </div>
+                </div>
+                <div class="panel panel-flush">
+                    <div class="table-scroll">
+                        <table class="data-table packets">
+                            <thead>
+                                <tr>
+                                    <th class="num">#</th>
+                                    <th>Time</th>
+                                    <th>Source</th>
+                                    <th>Destination</th>
+                                    <th>Proto</th>
+                                    <th>Flags</th>
+                                    <th class="num">Length</th>
+                                    <th>HMAC</th>
+                                </tr>
+                            </thead>
+                            <tbody id="packets-tbody">
+                                <tr><td colspan="8" class="empty">Loading packets…</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="table-foot">
+                        <span id="page-info">–</span>
+                        <div class="pager">
+                            <button class="btn btn-sm btn-icon" type="button" id="btn-prev" title="Previous page"><svg><use href="#i-chev-l"/></svg></button>
+                            <span class="pager-pos" id="pager-pos">1 / 1</span>
+                            <button class="btn btn-sm btn-icon" type="button" id="btn-next" title="Next page"><svg><use href="#i-chev-r"/></svg></button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evidence -->
+            <section id="evidence" class="section">
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">05</span><h2 class="section-title">Evidence</h2></div>
+                </div>
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>Integrity</h2>
+                                <p class="panel-sub">Every packet and detection row carries an HMAC-SHA256 signature computed at ingest.</p>
+                            </div>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Status</dt><dd id="ev-integrity">–</dd></div>
+                            <div><dt>Records signed</dt><dd class="mono" id="ev-records">–</dd></div>
+                            <div><dt>Last verified</dt><dd class="mono" id="ev-verified">Not yet run</dd></div>
+                        </dl>
+                        <div class="tamper-list" id="tamper-list" hidden></div>
+                        <div class="panel-actions">
+                            <button class="btn" type="button" data-action="verify"><svg><use href="#i-shield"/></svg>Run verification</button>
+                        </div>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2>Encrypted export</h2>
+                                <p class="panel-sub">Detections and packet totals sealed with AES-256-GCM. Any modified byte fails authentication.</p>
+                            </div>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>File</dt><dd class="mono">evidence_export.enc</dd></div>
+                            <div><dt>Size</dt><dd class="mono" id="ev-size">–</dd></div>
+                            <div><dt>Sealed</dt><dd class="mono" id="ev-sealed">–</dd></div>
+                        </dl>
+                        <div class="panel-actions">
+                            <button class="btn btn-primary" type="button" data-action="export"><svg><use href="#i-download"/></svg>Generate export</button>
+                            <button class="btn" type="button" data-action="decrypt" id="btn-decrypt"><svg><use href="#i-unlock"/></svg>Decrypt and inspect</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="grid-2">
+                    <div class="panel panel-danger">
+                        <div class="panel-head">
+                            <div>
+                                <h2><svg class="h-icon"><use href="#i-flask"/></svg>Tamper simulation</h2>
+                                <p class="panel-sub">Rewrites two packet source addresses and downgrades one detection directly in SQLite, without re-signing. Verification should catch all three. Re-ingest to restore.</p>
+                            </div>
+                        </div>
+                        <div class="panel-actions">
+                            <button class="btn btn-danger" type="button" data-action="tamper">Modify evidence</button>
+                            <button class="btn btn-ghost" type="button" data-action="ingest">Restore clean capture</button>
+                        </div>
+                    </div>
+
+                    <div class="panel panel-flush">
+                        <div class="panel-head panel-head-pad">
+                            <h2>Activity</h2>
+                            <button class="btn btn-ghost btn-sm" type="button" id="log-clear">Clear</button>
+                        </div>
+                        <ol class="log" id="activity-log"></ol>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Evidence ledger (Merkle tree + Ed25519 + hash chain) -->
+            <section id="ledger" class="section">
+                <div class="section-head">
+                    <div class="section-head-title"><span class="step-no">06</span><h2 class="section-title">Evidence ledger</h2></div>
+                    <span class="section-hint">Merkle tree · Ed25519 signature · hash chain</span>
+                </div>
+                <div class="grid-2">
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2><svg class="h-icon"><use href="#i-key"/></svg>Signing key &amp; seal</h2>
+                                <p class="panel-sub">HMAC proves integrity only to key holders, who could also forge it. Sealing hashes every record into a Merkle tree and signs the root with an Ed25519 private key that only the investigator holds. Anyone with the public key can verify it. That's non-repudiation.</p>
+                            </div>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Signing key</dt><dd id="lg-key">–</dd></div>
+                            <div><dt>Key fingerprint</dt><dd class="mono" id="lg-fp">–</dd></div>
+                            <div><dt>Current capture</dt><dd id="lg-sealed">–</dd></div>
+                            <div><dt>Merkle root</dt><dd class="mono" id="lg-root">–</dd></div>
+                        </dl>
+                        <div class="panel-actions">
+                            <button class="btn btn-primary" type="button" data-action="ledgerKeygen" id="lg-btn-keygen" hidden><svg><use href="#i-key"/></svg>Create signing key</button>
+                            <button class="btn" type="button" data-action="ledgerUnlock" id="lg-btn-unlock" hidden><svg><use href="#i-unlock"/></svg>Unlock key</button>
+                            <button class="btn btn-primary" type="button" data-action="ledgerSeal" id="lg-btn-seal" hidden><svg><use href="#i-evidence"/></svg>Seal current capture</button>
+                            <button class="btn btn-ghost" type="button" data-action="ledgerLock" id="lg-btn-lock" hidden>Lock key</button>
+                        </div>
+                        <p class="hint" id="lg-hint"></p>
+                    </div>
+
+                    <div class="panel">
+                        <div class="panel-head">
+                            <div>
+                                <h2><svg class="h-icon"><use href="#i-shield"/></svg>Ledger verification</h2>
+                                <p class="panel-sub">Checks every block's signature and chain link, then rebuilds the Merkle tree from the database. If the root differs, it walks down the tree to the exact records that changed.</p>
+                            </div>
+                        </div>
+                        <dl class="facts">
+                            <div><dt>Status</dt><dd id="lg-status">Not yet run</dd></div>
+                            <div><dt>Blocks checked</dt><dd class="mono" id="lg-blocks">–</dd></div>
+                            <div><dt>Database matches</dt><dd class="mono" id="lg-match">–</dd></div>
+                            <div><dt>Last verified</dt><dd class="mono" id="lg-verified">Not yet run</dd></div>
+                        </dl>
+                        <div class="tamper-list" id="lg-result" hidden></div>
+                        <div class="panel-actions">
+                            <button class="btn" type="button" data-action="ledgerVerify"><svg><use href="#i-shield"/></svg>Verify ledger</button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel ledger-chain-panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><svg class="h-icon"><use href="#i-link"/></svg>Hash chain</h2>
+                            <p class="panel-sub">One signed block per sealed capture session. Each block stores the previous block's hash, so deleting, inserting or reordering a block breaks every later link.</p>
+                        </div>
+                        <div class="legend">
+                            <span class="chip"><i class="sw sw-ok"></i>Valid</span>
+                            <span class="chip"><i class="sw sw-flag"></i>Broken</span>
+                            <span class="chip"><i class="sw sw-cur"></i>Current capture</span>
+                        </div>
+                    </div>
+                    <div class="chain" id="lg-chain"></div>
+                    <div class="panel-actions">
+                        <button class="btn btn-danger" type="button" data-action="ledgerTamperChain"><svg><use href="#i-flask"/></svg>Delete a block (tamper demo)</button>
+                        <button class="btn btn-ghost" type="button" data-action="ledgerRestoreChain" id="lg-btn-restore" disabled>Restore chain</button>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h2><svg class="h-icon"><use href="#i-tree"/></svg>Merkle inclusion proof</h2>
+                            <p class="panel-sub">Proves that one record belongs to the signed session using only about log₂(n) sibling hashes, not the whole database. The record's hash is combined with each sibling up to the root, which must equal the signed root.</p>
+                        </div>
+                    </div>
+                    <div class="proof-form">
+                        <div class="segmented" id="lg-proof-type" role="radiogroup">
+                            <button type="button" class="active" data-type="packet">Packet</button>
+                            <button type="button" data-type="finding">Finding</button>
+                        </div>
+                        <input id="lg-proof-id" class="input proof-id" type="number" min="1" value="1" aria-label="Record id">
+                        <button class="btn" type="button" data-action="ledgerProof"><svg><use href="#i-tree"/></svg>Build proof</button>
+                    </div>
+                    <div class="proof" id="lg-proof" hidden></div>
+                </div>
+            </section>
+
+            <footer class="foot">
+                <span>Automated Network Threat Hunter &amp; PCAP Forensic Analyzer</span>
+                <span><em>Information Security Lab</em></span>
+            </footer>
+        </div>
+    </main>
+</div>
+
+<!-- Decrypted payload dialog -->
+<div class="overlay" id="decrypt-dialog" hidden>
+    <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+        <div class="dialog-head">
+            <div>
+                <h3 id="dlg-title">Decrypted export</h3>
+                <p class="panel-sub" id="dlg-sub">–</p>
+            </div>
+            <button class="btn btn-ghost btn-icon" type="button" data-close title="Close"><svg><use href="#i-x"/></svg></button>
+        </div>
+        <div class="dialog-tabs segmented">
+            <button type="button" class="active" data-view="table">Detections</button>
+            <button type="button" data-view="json">Raw JSON</button>
+        </div>
+        <div class="dialog-body">
+            <div data-pane="table"><table class="data-table" id="dlg-table"></table></div>
+            <pre class="code" data-pane="json" id="dlg-json" hidden></pre>
+        </div>
+    </div>
+</div>
+
+<!-- Live capture dialog -->
+<div class="overlay" id="live-dialog" hidden>
+    <div class="dialog dialog-md" id="live-dialog-box" role="dialog" aria-modal="true" aria-labelledby="live-title">
+        <div class="dialog-head">
+            <div>
+                <h3 id="live-title">Live capture</h3>
+                <p class="panel-sub">Sniff real packets from a network interface and run the same detection, signing and export pipeline on them.</p>
+            </div>
+            <button class="btn btn-ghost btn-icon" type="button" data-live-close title="Close"><svg><use href="#i-x"/></svg></button>
+        </div>
+
+        <!-- setup -->
+        <div class="dialog-body" data-live="setup">
+            <div class="form-grid">
+                <label class="field">
+                    <span class="field-label">Interface</span>
+                    <select id="live-iface" class="input"></select>
+                </label>
+                <label class="field">
+                    <span class="field-label">Duration</span>
+                    <span class="input-suffix"><input id="live-duration" class="input" type="number" min="0" max="3600" value="30"><span>sec</span></span>
+                </label>
+            </div>
+            <label class="check">
+                <input type="checkbox" id="live-stream" checked>
+                <span><b>Stream detections</b> — run the rules every 2 s and show alerts while capturing</span>
+            </label>
+            <p class="hint" id="live-hint">Duration 0 captures until you press Stop. The capture is saved to <span class="mono">captures/</span> with its SHA-256 recorded.</p>
+        </div>
+
+        <!-- unavailable -->
+        <div class="dialog-body" data-live="unavailable" hidden>
+            <div class="notice">
+                <div class="notice-title">Live capture is not available on this machine</div>
+                <pre class="notice-body" id="live-unavailable-msg"></pre>
+            </div>
+        </div>
+
+        <!-- running / analyzing / done / error -->
+        <div class="dialog-body" data-live="running" hidden>
+            <div class="live-head">
+                <span class="live-state" id="live-state"><span class="rec-dot"></span><span id="live-state-text">Capturing</span></span>
+                <span class="mono muted" id="live-iface-label">–</span>
+            </div>
+            <div class="live-stats">
+                <div><div class="kpi-label">Elapsed</div><div class="live-num mono" id="live-elapsed">0.0s</div></div>
+                <div><div class="kpi-label">Packets</div><div class="live-num mono" id="live-packets">0</div></div>
+                <div><div class="kpi-label">Rate</div><div class="live-num mono"><span id="live-pps">0</span><small> pkt/s</small></div></div>
+                <div><div class="kpi-label">Alerts</div><div class="live-num mono" id="live-alert-count">0</div></div>
+            </div>
+            <div class="progress" id="live-progress"><span></span></div>
+
+            <div class="live-viz">
+                <div class="live-feed">
+                    <div class="live-sub-head">
+                        <span>Packet feed</span>
+                        <span class="muted mono" id="live-feed-meta">newest first</span>
+                    </div>
+                    <div class="feed-scroll">
+                        <table class="feed-table">
+                            <thead><tr><th class="num">#</th><th class="num">Time</th><th>Source</th><th>Destination</th><th>Proto</th><th>Flags</th><th class="num">Len</th></tr></thead>
+                            <tbody id="live-feed"></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="live-side">
+                    <div class="live-sub-head"><span>Packets / second</span><span class="muted mono" id="live-rate-peak"></span></div>
+                    <div class="spark" id="live-spark"></div>
+                    <div class="live-sub-head"><span>Top talkers</span></div>
+                    <table class="mini-table" id="live-talkers"></table>
+                </div>
+            </div>
+
+            <div class="live-sub-head live-alerts-head"><span>Alerts</span></div>
+            <div class="live-alerts" id="live-alerts"></div>
+            <div class="live-result" id="live-result" hidden></div>
+        </div>
+
+        <div class="dialog-foot">
+            <button class="btn btn-ghost mr-auto" type="button" id="live-generate" hidden title="Sends port-scan, SSH and SNMP patterns to 127.0.0.1 only">Generate test traffic</button>
+            <button class="btn btn-ghost" type="button" data-live-close id="live-cancel">Cancel</button>
+            <button class="btn btn-primary" type="button" id="live-start"><span class="rec-dot"></span>Start capture</button>
+            <button class="btn btn-danger" type="button" id="live-stop" hidden><svg><use href="#i-stop"/></svg>Stop</button>
+            <button class="btn btn-primary" type="button" id="live-view" hidden>View results</button>
+        </div>
+    </div>
+</div>
+
+<!-- Confirm dialog -->
+<div class="overlay" id="confirm-dialog" hidden>
+    <div class="dialog dialog-sm" role="alertdialog" aria-modal="true" aria-labelledby="cfm-title">
+        <div class="dialog-head">
+            <h3 id="cfm-title">Modify stored evidence?</h3>
+        </div>
+        <div class="dialog-body">
+            <p class="dialog-text" id="cfm-text">This writes directly to <span class="mono">forensics.db</span> to demonstrate that HMAC and Merkle-ledger verification detect altered records. You can restore the clean capture by re-ingesting.</p>
+        </div>
+        <div class="dialog-foot">
+            <button class="btn btn-ghost" type="button" data-close>Cancel</button>
+            <button class="btn btn-danger" type="button" id="cfm-ok">Modify evidence</button>
+        </div>
+    </div>
+</div>
+
+<!-- Passphrase dialog (create / unlock the Ed25519 signing key) -->
+<div class="overlay" id="pass-dialog" hidden>
+    <form class="dialog dialog-sm" role="dialog" aria-modal="true" aria-labelledby="pass-title" id="pass-form">
+        <div class="dialog-head">
+            <div>
+                <h3 id="pass-title">Unlock signing key</h3>
+                <p class="panel-sub" id="pass-sub">–</p>
+            </div>
+        </div>
+        <div class="dialog-body">
+            <label class="field">
+                <span class="field-label">Passphrase</span>
+                <input id="pass-1" class="input" type="password" autocomplete="new-password" required>
+            </label>
+            <label class="field pass-confirm" id="pass-2-wrap">
+                <span class="field-label">Repeat passphrase</span>
+                <input id="pass-2" class="input" type="password" autocomplete="new-password">
+            </label>
+            <p class="hint pass-error" id="pass-error" hidden></p>
+        </div>
+        <div class="dialog-foot">
+            <button class="btn btn-ghost" type="button" data-pass-cancel>Cancel</button>
+            <button class="btn btn-primary" type="submit" id="pass-ok">Unlock</button>
+        </div>
+    </form>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="app.js"></script>
+</body>
+</html>

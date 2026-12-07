@@ -1,0 +1,21 @@
+# macOS archive metadata
+__MACOSX/
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+
+# Old UI theme backups
+threat_hunter_demo-main/web_ui/_backup_*/
+
+# Secret key material: never commit private keys
+*private*.pem
+
+# Raw live captures (contain other devices on the network)
+threat_hunter_demo-main/captures/*.pcap

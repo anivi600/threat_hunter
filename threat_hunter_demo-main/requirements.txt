@@ -1,0 +1,6 @@
+flask>=3.0
+cryptography>=42.0
+# Needed for reading real .pcap files and for live capture
+scapy>=2.5
+# Tests
+pytest>=8.0
